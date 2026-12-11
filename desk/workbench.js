@@ -311,14 +311,15 @@ export class Workbench {
     status.textContent = '正在拼版与编码';
     const job = this.proof;
     const sheet = this.drawing.snapshot();
+    const selected = this.selection();
     try {
       const result = await printProof(sheet, job);
       const name = basename(sheet, job) + '.png';
       saveBlob(result.blob, name);
-      this.receipt = makeReceipt(this.drawing.snapshot(), job, result, this.selection());
+      this.receipt = makeReceipt(sheet, job, result, selected);
       this.tray.append(result.blob, this.receipt, name, this.draft());
       this.side.root.querySelector('[data-action=receipt]').disabled = false;
-      status.textContent = '已生成 ' + job.width + ' × ' + job.height + ' PNG';
+      status.textContent = '已生成 ' + name + '（' + job.width + ' × ' + job.height + ' px）';
     } catch (error) {
       status.textContent = '未生成印样。' + error.message;
     } finally {
